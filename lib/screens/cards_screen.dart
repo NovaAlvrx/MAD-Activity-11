@@ -39,7 +39,8 @@ class _CardsScreenState extends State<CardsScreen> {
     final unassigned = await _cardRepo.getUnassignedCards();
     if (unassigned.isEmpty) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No unassigned cards left.')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('No unassigned cards left.')));
       }
       return;
     }
@@ -65,7 +66,8 @@ class _CardsScreenState extends State<CardsScreen> {
           ElevatedButton(
             onPressed: () async {
               if (selected == null) return;
-              final ok = await _cardRepo.addCardToFolder(cardId: selected!.id!, folderId: widget.folder.id!);
+              final ok = await _cardRepo.addCardToFolder(
+                  cardId: selected!.id!, folderId: widget.folder.id!);
               if (!ok && mounted) {
                 Navigator.pop(ctx);
                 _showLimitError();
@@ -79,7 +81,11 @@ class _CardsScreenState extends State<CardsScreen> {
         ],
       ),
     );
-    _reload();
+
+    //  Immediately reload cards after dialog closes
+    final cards = await _cardRepo.getCardsByFolder(widget.folder.id!);
+    print("Cards in ${widget.folder.name}: ${cards.length}");
+    setState(() => _cardsFut = Future.value(cards));
   }
 
   void _showLimitError() {
